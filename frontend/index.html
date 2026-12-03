@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NovaBank — Дистанционное банковское обслуживание</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Фон -->
+    <div class="scene-3d" aria-hidden="true">
+        <div class="drop drop-1"></div>
+        <div class="drop drop-2"></div>
+        <div class="drop drop-3"></div>
+        <div class="drop drop-4"></div>
+    </div>
+
+    <header class="navbar">
+        <div class="container nav-content">
+            <div class="brand">
+                <span class="logo-drop"></span>
+                <span class="brand-name">NovaBank <small>Онлайн</small></span>
+            </div>
+            <div id="user-nav" class="user-nav hidden">
+                <span id="user-badge" class="role-pill"></span>
+                <span id="user-name" class="user-fullname"></span>
+                <button id="logout-btn" class="btn btn-outline btn-sm">Выйти</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Блок авторизации и регистрации -->
+        <section id="auth-section" class="auth-wrapper">
+            <div class="auth-card">
+                <div class="card-3d-accent" aria-hidden="true"></div>
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="login">Вход в кабинет</button>
+                    <button class="tab-btn" data-tab="register">Регистрация</button>
+                </div>
+
+                <form id="login-form" class="form-block">
+                    <h2>Добро пожаловать</h2>
+                    <label>Электронная почта
+                        <input type="email" id="login-email" placeholder="ivanov@mail.ru" required>
+                    </label>
+                    <label>Пароль
+                        <input type="password" id="login-password" placeholder="••••••" required>
+                    </label>
+                    <button type="submit" class="btn btn-primary w-100">Войти в банк</button>
+
+                    <div class="demo-box">
+                        <p><strong>Быстрый вход для демонстрации:</strong></p>
+                        <div class="demo-btns">
+                            <button type="button" class="btn btn-ghost btn-sm" onclick="fillDemo('ivanov@mail.ru', 'client123')">Клиент (Иванов А.С.)</button>
+                            <button type="button" class="btn btn-ghost btn-sm" onclick="fillDemo('admin@novabank.ru', 'admin123')">Операционист (Админ)</button>
+                        </div>
+                    </div>
+                </form>
+
+                <form id="register-form" class="form-block hidden">
+                    <h2>Регистрация клиента</h2>
+                    <label>ФИО полностью
+                        <input type="text" id="reg-name" placeholder="Смирнов Дмитрий Иванович" required>
+                    </label>
+                    <label>Email
+                        <input type="email" id="reg-email" placeholder="client@example.ru" required>
+                    </label>
+                    <label>Телефон
+                        <input type="text" id="reg-phone" placeholder="+79991234567" required>
+                    </label>
+                    <label>Пароль (минимум 6 символов)
+                        <input type="password" id="reg-password" minlength="6" required>
+                    </label>
+                    <button type="submit" class="btn btn-primary w-100">Создать аккаунт</button>
+                </form>
+                <div id="auth-error" class="alert alert-error hidden"></div>
+            </div>
+        </section>
+
+        <!-- Рабочая область после входа -->
+        <section id="dashboard-section" class="hidden">
+            <!-- Сводка для администратора -->
+            <div id="admin-stats-bar" class="stats-grid hidden"></div>
+
+            <!-- Вкладки кабинета -->
+            <div class="workspace-tabs">
+                <button class="ws-tab active" data-panel="accounts-panel">Счета и переводы</button>
+                <button class="ws-tab" data-panel="history-panel">История операций</button>
+                <button class="ws-tab" data-panel="tickets-panel">Обращения в поддержку</button>
+            </div>
+
+            <div id="toast-msg" class="alert hidden"></div>
+
+            <!-- Панель 1: Счета и переводы -->
+            <div id="accounts-panel" class="panel-block">
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Банковские счета</h3>
+                            <button id="toggle-new-acc" class="btn btn-primary btn-sm">+ Открыть счёт</button>
+                        </div>
+
+                        <form id="new-account-form" class="sub-form hidden">
+                            <input type="text" id="acc-title" placeholder="Название счёта (напр. На отпуск)" required>
+                            <div class="row-2">
+                                <select id="acc-currency">
+                                    <option value="RUB">RUB (₽)</option>
+                                    <option value="USD">USD ($)</option>
+                                    <option value="EUR">EUR (€)</option>
+                                </select>
+                                <input type="number" id="acc-deposit" value="5000" min="0" step="100" placeholder="Начальный взнос">
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm">Подтвердить открытие</button>
+                        </form>
+
+                        <div id="accounts-list" class="items-list"></div>
+                    </div>
+
+                    <div id="transfer-card" class="card">
+                        <div class="card-header">
+                            <h3>Перевод средств</h3>
+                        </div>
+                        <form id="transfer-form" class="form-block">
+                            <label>Счёт списания
+                                <select id="transfer-from" required></select>
+                            </label>
+                            <label>Номер счёта получателя (20 цифр)
+                                <input type="text" id="transfer-to" placeholder="40817810000000002001" required>
+                            </label>
+                            <label>Сумма перевода
+                                <input type="number" id="transfer-amount" min="1" step="0.01" placeholder="1500.00" required>
+                            </label>
+                            <label>Комментарий получателю
+                                <input type="text" id="transfer-desc" placeholder="Перевод средств">
+                            </label>
+                            <button type="submit" class="btn btn-primary w-100">Выполнить перевод</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Панель 2: История операций -->
+            <div id="history-panel" class="panel-block hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Журнал транзакций</h3>
+                        <div class="search-box">
+                            <input type="text" id="tx-search" placeholder="Поиск по комментарию...">
+                            <button id="tx-search-btn" class="btn btn-outline btn-sm">Найти</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Дата и время</th>
+                                    <th>Счёт списания</th>
+                                    <th>Счёт зачисления</th>
+                                    <th>Сумма</th>
+                                    <th>Назначение</th>
+                                    <th>Статус</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactions-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Панель 3: Обращения в поддержку -->
+            <div id="tickets-panel" class="panel-block hidden">
+                <div class="grid-2">
+                    <div class="card" id="new-ticket-card">
+                        <div class="card-header">
+                            <h3>Новое обращение в банк</h3>
+                        </div>
+                        <form id="ticket-form" class="form-block">
+                            <label>Тема обращения
+                                <input type="text" id="ticket-subject" placeholder="Например: Изменение лимита по счёту" required>
+                            </label>
+                            <label>Описание вопроса
+                                <textarea id="ticket-message" rows="4" placeholder="Подробно опишите вашу ситуацию..." required></textarea>
+                            </label>
+                            <button type="submit" class="btn btn-primary w-100">Отправить обращение</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Список обращений</h3>
+                        </div>
+                        <div id="tickets-list" class="items-list"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
